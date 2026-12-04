@@ -98,9 +98,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Full screen, outside the tabs: opened from the today bar.
+      // Pages opened from here are its own sub-routes. Pushing a tab route
+      // like '/wardrobe/1' would put the page in the shell's navigator,
+      // which sits underneath this screen, so it never shows (#60).
       GoRoute(
         path: '/today',
         builder: (context, state) => const TodayScreen(),
+        routes: [
+          GoRoute(
+            path: 'new-outfit',
+            builder: (context, state) {
+              final extra = state.extra;
+              return OutfitEditScreen(
+                initialItemIds: extra is List<int> ? extra : const [],
+              );
+            },
+          ),
+          GoRoute(
+            path: 'item/:id',
+            builder: (context, state) => ItemEditScreen(
+              itemId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+        ],
       ),
     ],
   );
