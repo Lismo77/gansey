@@ -49,6 +49,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Gansey"
     }
 
     signingConfigs {
@@ -64,6 +65,14 @@ android {
     }
 
     buildTypes {
+        // A separate app id lets a debug build (flutter run) sit beside the
+        // signed release from Obtainium, each with its own data. With the
+        // same id, Android refuses to install one over the other because
+        // they're signed with different keys.
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Gansey Debug"
+        }
         release {
             signingConfig = signingConfigs.getByName(
                 if (releaseStoreFile != null) "release" else "debug"
