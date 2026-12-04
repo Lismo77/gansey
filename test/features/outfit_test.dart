@@ -49,6 +49,21 @@ void main() {
     });
   });
 
+  group('addOutfitItems', () {
+    test('adds new pieces and swaps one-item slots', () {
+      // Tee + jeans, add sweater (tops layer) and trousers (swap jeans).
+      expect(addOutfitItems({1, 3}, [2, 4], byId), {1, 2, 4});
+    });
+
+    test('pieces already in the outfit stay', () {
+      expect(addOutfitItems({1, 3}, [3, 7], byId), {1, 3, 7});
+    });
+
+    test('unknown ids are ignored', () {
+      expect(addOutfitItems({1}, [99], byId), {1});
+    });
+  });
+
   test('display order runs top to bottom', () {
     final ordered = orderForDisplay([boots, jeans, tee, coat]);
     expect(ordered.map((i) => i.name), ['Coat', 'Tee', 'Jeans', 'Boots']);

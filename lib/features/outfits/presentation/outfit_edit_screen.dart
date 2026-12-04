@@ -25,12 +25,17 @@ class OutfitEditScreen extends ConsumerStatefulWidget {
     super.key,
     this.outfitId,
     this.initialItemIds = const [],
+    this.addItemIds = const [],
   });
 
   final int? outfitId;
 
   /// Pre-selected pieces for a new outfit (e.g. from wardrobe multi-select).
   final List<int> initialItemIds;
+
+  /// Pieces to add to an existing outfit (e.g. wardrobe "Add to → a saved
+  /// outfit"), as if tapped in the builder. Not saved until the user saves.
+  final List<int> addItemIds;
 
   @override
   ConsumerState<OutfitEditScreen> createState() => _OutfitEditScreenState();
@@ -73,6 +78,20 @@ class _OutfitEditScreenState extends ConsumerState<OutfitEditScreen> {
         _savedItemIds = outfit.itemIds;
         _source = outfit.source;
         _notes = outfit.notes;
+        if (widget.addItemIds.isNotEmpty) {
+          final items = await ref.read(itemsProvider.future);
+          final before = _selected;
+          _selected = addOutfitItems(
+              _selected, widget.addItemIds, {for (final i in items) i.id!: i});
+          final added = _selected.difference(before).length;
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(added == 0
+                    ? 'Already in this outfit'
+                    : '${added == 1 ? 'Piece' : '$added pieces'} added. '
+                        'Save to keep the change.')));
+          }
+        }
       }
     }
     if (mounted) setState(() => _loading = false);

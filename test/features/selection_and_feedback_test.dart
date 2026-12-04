@@ -23,21 +23,21 @@ void main() {
 
     await tester.longPress(find.text('Oxford'));
     await tester.pump();
-    expect(find.bySemanticsLabel('1 selected'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
 
     // The chip; item cards also show their category.
     await tester.tap(find.text('Bottom').first);
     await tester.pump();
-    expect(find.bySemanticsLabel('1 selected'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
 
     await tester.tap(find.text('Chinos'));
     await tester.pump();
-    expect(find.bySemanticsLabel('2 selected'), findsOneWidget);
+    expect(find.text('2 selected'), findsOneWidget);
 
     // Deselect all only clears what's on screen (the chinos).
     await tester.tap(find.byTooltip('Deselect all'));
     await tester.pump();
-    expect(find.bySemanticsLabel('1 selected'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
   });
 
   // #27: the form empties once the report has gone somewhere, with Undo.

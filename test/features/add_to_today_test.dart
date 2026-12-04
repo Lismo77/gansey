@@ -11,7 +11,7 @@ import 'package:gansey/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:gansey/features/wear_log/data/wear_log_repository.dart';
 import 'package:gansey/features/wear_log/domain/wear_entry.dart';
 
-// #59: one tap to add selected items to what's being worn today.
+// #59: add selected items to today's outfit, a saved outfit or a new one.
 Future<void> _selectOxford(WidgetTester tester, List<WearEntry> log) async {
   // Pixel 8 width: the title must still fit beside the actions.
   tester.view.physicalSize = const Size(412, 900);
@@ -48,16 +48,20 @@ Future<void> _loadRoboto() async {
 void main() {
   setUpAll(_loadRoboto);
 
-  testWidgets('selection bar offers "Add to today" while wearing something',
+  testWidgets('"Add to" menu offers today\'s outfit while wearing something',
       (tester) async {
     final now = DateTime.now();
     await _selectOxford(tester, [
       WearEntry(id: 1, wornOn: now, wornAt: now, itemIds: const [2]),
     ]);
-    expect(find.byTooltip("Add to today's outfit"), findsOneWidget);
-    final title = tester.renderObject<RenderParagraph>(
-        find.descendant(of: find.text('1'), matching: find.byType(RichText)));
+    final title = tester.renderObject<RenderParagraph>(find.text('1 selected'));
     expect(title.didExceedMaxLines, isFalse, reason: 'title is cut off');
+
+    await tester.tap(find.byTooltip('Add to…'));
+    await tester.pumpAndSettle();
+    expect(find.text("Today's outfit"), findsOneWidget);
+    expect(find.text('A saved outfit…'), findsOneWidget);
+    expect(find.text('New outfit'), findsOneWidget);
   });
 
   testWidgets('delete is in the overflow menu', (tester) async {

@@ -10,7 +10,11 @@ import '../../wear_log/data/wear_log_repository.dart';
 import '../../wear_log/presentation/log_wear.dart';
 import '../data/item_repository.dart';
 import '../domain/item.dart';
+import '../../outfits/presentation/widgets/pick_outfit_sheet.dart';
 import 'widgets/item_thumbnail.dart';
+
+/// Where the selection bar's "Add to…" menu puts the selected items.
+enum _AddTo { today, savedOutfit, newOutfit }
 
 /// Menu value for "Delete" in the selection bar's overflow menu.
 const _deleteAction = #delete;
@@ -135,6 +139,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     }
     _clearSelection();
     addToTodaysWear(context, itemIds: ids);
+  }
+
+  Future<void> _addToSavedOutfit() async {
+    final ids = _selected.toList();
+    final outfitId = await showPickOutfitSheet(context);
+    if (outfitId == null || !mounted) return;
+    _clearSelection();
+    context.push('/outfits/$outfitId', extra: ids);
   }
 
   void _makeOutfit() {
@@ -262,10 +274,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         tooltip: 'Cancel selection',
         onPressed: _clearSelection,
       ),
-      // Just the count, as in Gmail and Photos: with the word, it doesn't fit
-      // beside the actions on a phone.
-      title: Text('${_selected.length}',
-          semanticsLabel: '${_selected.length} selected'),
+      title: Text('${_selected.length} selected'),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
@@ -275,21 +284,46 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
               ? _selected.difference(visibleIds)
               : {..._selected, ...visibleIds}),
         ),
-        if (wearingToday)
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            tooltip: "Add to today's outfit",
-            onPressed: () => _addToToday(all),
-          ),
+        PopupMenuButton<_AddTo>(
+          icon: const Icon(Icons.add_circle_outline),
+          tooltip: 'Add to…',
+          onSelected: (target) => switch (target) {
+            _AddTo.today => _addToToday(all),
+            _AddTo.savedOutfit => _addToSavedOutfit(),
+            _AddTo.newOutfit => _makeOutfit(),
+          },
+          itemBuilder: (context) => [
+            if (wearingToday)
+              const PopupMenuItem(
+                value: _AddTo.today,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.today_outlined),
+                  title: Text("Today's outfit"),
+                ),
+              ),
+            const PopupMenuItem(
+              value: _AddTo.savedOutfit,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.style_outlined),
+                title: Text('A saved outfit…'),
+              ),
+            ),
+            const PopupMenuItem(
+              value: _AddTo.newOutfit,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.add),
+                title: Text('New outfit'),
+              ),
+            ),
+          ],
+        ),
         IconButton(
           icon: const Icon(Icons.event_available_outlined),
           tooltip: 'Wore these today',
           onPressed: () => _woreToday(all),
-        ),
-        IconButton(
-          icon: const Icon(Icons.style_outlined),
-          tooltip: 'Make an outfit',
-          onPressed: _makeOutfit,
         ),
         // Status and delete share one menu so the title still fits on a
         // phone, and delete is harder to hit by accident.
