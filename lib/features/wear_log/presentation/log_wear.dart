@@ -84,7 +84,13 @@ Future<void> addToTodaysWear(
   final current = currentWear(entries, DateTime.now());
   if (current?.id == null) return;
   final added = addableItems(current!, itemIds);
-  if (added.isEmpty) return;
+  if (added.isEmpty) {
+    if (context.mounted) {
+      showTopToast(context, "Already in today's outfit",
+          icon: Icons.info_outline);
+    }
+    return;
+  }
   final repo = await container.read(wearLogRepositoryProvider.future);
   await repo.addItems(current.id!, added);
   container.invalidate(wearLogProvider);

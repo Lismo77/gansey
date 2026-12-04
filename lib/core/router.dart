@@ -57,9 +57,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: ':id',
-                builder: (context, state) => OutfitEditScreen(
-                  outfitId: int.parse(state.pathParameters['id']!),
-                ),
+                builder: (context, state) {
+                  final extra = state.extra;
+                  return OutfitEditScreen(
+                    outfitId: int.parse(state.pathParameters['id']!),
+                    addItemIds: extra is List<int> ? extra : const [],
+                  );
+                },
               ),
             ],
           ),

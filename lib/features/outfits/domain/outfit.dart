@@ -149,6 +149,23 @@ Set<int> toggleOutfitItem(
   return next;
 }
 
+/// Adds [itemIds] to an outfit's [selected] pieces as if each were tapped in
+/// the builder ([toggleOutfitItem]), except that pieces already in the outfit
+/// stay rather than being taken out.
+Set<int> addOutfitItems(
+  Set<int> selected,
+  Iterable<int> itemIds,
+  Map<int, Item> itemsById,
+) {
+  var next = selected;
+  for (final id in itemIds) {
+    final item = itemsById[id];
+    if (item == null || next.contains(id)) continue;
+    next = toggleOutfitItem(next, item, itemsById);
+  }
+  return next;
+}
+
 /// Items sorted top to bottom (hat, outerwear, tops, ... accessories).
 List<Item> orderForDisplay(Iterable<Item> items) => items.toList()
   ..sort((a, b) {
