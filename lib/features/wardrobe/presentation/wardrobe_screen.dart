@@ -12,6 +12,9 @@ import '../data/item_repository.dart';
 import '../domain/item.dart';
 import 'widgets/item_thumbnail.dart';
 
+/// Menu value for "Delete" in the selection bar's overflow menu.
+const _deleteAction = #delete;
+
 class WardrobeScreen extends ConsumerStatefulWidget {
   const WardrobeScreen({super.key});
 
@@ -117,6 +120,21 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     }
     _clearSelection();
     logItemsWorn(context, itemIds: ids);
+  }
+
+  /// One tap instead of "Wore these today" and then "Add to today" (#59).
+  void _addToToday(List<Item> all) {
+    final ids = [
+      for (final i in all)
+        if (_selected.contains(i.id) && i.status != ItemStatus.wishlist) i.id!,
+    ];
+    if (ids.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text("Wishlist items can't be logged as worn")));
+      return;
+    }
+    _clearSelection();
+    addToTodaysWear(context, itemIds: ids);
   }
 
   void _makeOutfit() {
@@ -237,13 +255,17 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   PreferredSizeWidget _selectionBar(List<Item> all) {
     final visibleIds = {for (final i in _visible(all)) i.id!};
     final allSelected = visibleIds.every(_selected.contains);
+    final wearingToday = ref.watch(currentWearProvider) != null;
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.close),
         tooltip: 'Cancel selection',
         onPressed: _clearSelection,
       ),
-      title: Text('${_selected.length} selected'),
+      // Just the count, as in Gmail and Photos: with the word, it doesn't fit
+      // beside the actions on a phone.
+      title: Text('${_selected.length}',
+          semanticsLabel: '${_selected.length} selected'),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
@@ -253,6 +275,12 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
               ? _selected.difference(visibleIds)
               : {..._selected, ...visibleIds}),
         ),
+        if (wearingToday)
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            tooltip: "Add to today's outfit",
+            onPressed: () => _addToToday(all),
+          ),
         IconButton(
           icon: const Icon(Icons.event_available_outlined),
           tooltip: 'Wore these today',
@@ -263,19 +291,26 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           tooltip: 'Make an outfit',
           onPressed: _makeOutfit,
         ),
-        PopupMenuButton<ItemStatus>(
-          icon: const Icon(Icons.label_outline),
-          tooltip: 'Set status',
-          onSelected: _setStatus,
+        // Status and delete share one menu so the title still fits on a
+        // phone, and delete is harder to hit by accident.
+        PopupMenuButton<Object>(
+          tooltip: 'More',
+          // An ItemStatus, or _deleteAction. Not null: the menu returns null
+          // when it's dismissed.
+          onSelected: (v) => v is ItemStatus ? _setStatus(v) : _delete(),
           itemBuilder: (context) => [
             for (final s in ItemStatus.values)
               PopupMenuItem(value: s, child: Text('Set to ${s.label}')),
+            const PopupMenuDivider(),
+            const PopupMenuItem(
+              value: _deleteAction,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.delete_outline),
+                title: Text('Delete'),
+              ),
+            ),
           ],
-        ),
-        IconButton(
-          icon: const Icon(Icons.delete_outline),
-          tooltip: 'Delete',
-          onPressed: _delete,
         ),
       ],
     );

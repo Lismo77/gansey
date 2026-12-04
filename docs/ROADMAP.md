@@ -121,6 +121,7 @@ wears are still first-class for the day they're worn.
   the jacket comes off) (#50). It edits the logged wear, not a saved outfit.
 - [x] Entries in the wear history (ad-hoc or not) can be expanded to show
   their pieces, each opening its item (#47).
+- [x] Add selected wardrobe items to today's outfit in one tap (#59).
 - [ ] Not planned: counting an item only after it's been worn for a set
   time (#50). Revisit if testers ask.
 
