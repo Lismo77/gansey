@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/Lismo77/gansey/compare/v0.9.0...v0.9.1) (2026-12-04)
+
+
+### Bug fixes
+
+* open items and new outfits from the today screen ([#62](https://github.com/Lismo77/gansey/issues/62)) ([a23f3bf](https://github.com/Lismo77/gansey/commit/a23f3bf89993a5d2bf550c1cd31dcec06f3ce18e))
+
 ## [0.9.0](https://github.com/Lismo77/gansey/compare/v0.8.2...v0.9.0) (2026-11-12)
 
 
