@@ -166,7 +166,7 @@ class TodayScreen extends ConsumerWidget {
                   OutlinedButton.icon(
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     label: const Text('Save as outfit'),
-                    onPressed: () => context.push('/outfits/new',
+                    onPressed: () => context.push('/today/new-outfit',
                         extra: [for (final p in pieces) p.id!]),
                   ),
               ],
@@ -184,7 +184,7 @@ class TodayScreen extends ConsumerWidget {
               ),
               title: Text(item.name),
               subtitle: Text(item.category.label),
-              onTap: () => context.push('/wardrobe/${item.id}'),
+              onTap: () => context.push('/today/item/${item.id}'),
               trailing: IconButton(
                 icon: const Icon(Icons.remove_circle_outline),
                 tooltip: 'Remove: not worn today',

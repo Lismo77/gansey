@@ -161,7 +161,10 @@ class _QuickChooseList extends ConsumerWidget {
 
     void newOutfit() {
       Navigator.pop(context);
-      outerContext.push('/outfits/new');
+      // From the today screen, stay on its navigator (see router.dart, #60).
+      final fromToday =
+          GoRouterState.of(outerContext).uri.path.startsWith('/today');
+      outerContext.push(fromToday ? '/today/new-outfit' : '/outfits/new');
     }
 
     return ListView(
