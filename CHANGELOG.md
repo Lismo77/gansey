@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/Lismo77/gansey/compare/v0.9.1...v0.10.0) (2026-12-04)
+
+
+### Features
+
+* add selected items to today's, a saved or a new outfit ([#64](https://github.com/Lismo77/gansey/issues/64)) ([d9fdd23](https://github.com/Lismo77/gansey/commit/d9fdd2365e051ca8ca9293a66e546cbd6834e1e9))
+
 ## [0.9.1](https://github.com/Lismo77/gansey/compare/v0.9.0...v0.9.1) (2026-12-04)
 
 
